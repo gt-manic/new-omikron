@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=new-omikron
+GenericName=Omikron: The Nomad Soul
+Comment=Modern engine for Omikron: The Nomad Soul (requires the original game)
+Exec=new-omikron
+Icon=new-omikron
+Terminal=false
+Categories=Game;AdventureGame;

@@ -1,0 +1,6 @@
+# Read by cpack (CPACK_PROJECT_CONFIG_FILE): the package name with the version of the last build (cmake/version.cmake).
+file(READ "@OMIKRON_VERSION_HEADER@" version_header)
+if(NOT version_header MATCHES "OMIKRON_VERSION_STRING \"([^\"]+)\"")
+  message(FATAL_ERROR "Version number not found: build before packaging")
+endif()
+set(CPACK_PACKAGE_FILE_NAME "new-omikron-${CMAKE_MATCH_1}-@OMIKRON_PACKAGE_PLATFORM@")

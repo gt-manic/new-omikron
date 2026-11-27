@@ -1,0 +1,28 @@
+# Build
+/build/
+/vcpkg_installed/
+compile_commands.json
+.cache/
+imgui.ini
+
+# macOS / editors
+.DS_Store
+.idea/
+.vscode/
+*.xcuserstate
+
+# Original game data: never committed
+/gamedata/
+/assets/
+# Derived from the game, generated into the build folder (tools/generate.py); the generators' default outputs
+/src/game/ui_tables.cpp
+/src/game/options_table.cpp
+/src/game/binding_defaults.cpp
+/src/game/key_name_table.cpp
+/src/game/area_map_tables.cpp
+/tests/data/*_golden.tsv
+!/tests/data/vortex_effects_golden.tsv
+
+# Python
+__pycache__/
+*.pyc
