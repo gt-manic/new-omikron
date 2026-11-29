@@ -31,6 +31,8 @@ Intermédiaire / Important, Proche / Loin in French).
 | Left Stick Sensitivity | 0 to 100 (**50**) | Sets the left stick's dead zone: the higher the value, the sooner it reacts. |
 | Right Stick Sensitivity | 0 to 100 (**50**) | Sets the right stick's aiming speed, from 4 times slower to 4 times faster. No effect when Right Stick Aiming is off. |
 
+By default, the gamepad buttons are laid out as in the Dreamcast version of the game.
+
 ## Interface Enhancement
 
 | Option | Values | What it changes in the game |

@@ -836,7 +836,7 @@ TEST_CASE("SwapActiveScene: the player drops its object, back in place (bit 1 se
     objects.record(record).held = 2;
     formats::ScenePlacement pl;
     pl.slot = static_cast<int16_t>(record);
-    pl.objectId = 681 + flagsIndex;
+    pl.objectId = static_cast<int16_t>(681 + flagsIndex);
     pl.flagsIndex = static_cast<int16_t>(flagsIndex);
     area->placements.push_back(pl);
     REQUIRE(scenario.setTwoBitFlag(flagsIndex, flag));

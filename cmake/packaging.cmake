@@ -1,6 +1,6 @@
 # The game's distribution packages (`new-omikron` only; viewers and tools stay in the build folder):
 # `cpack --config CPackConfig.cmake` in a release preset's build folder, or scripts/package.sh / scripts\package.ps1.
-#   Windows: new-omikron-<version>-windows-x64.zip (the .exe with its icon and version info).
+#   Windows: new-omikron-<version>-windows-x64.zip or -windows-arm64.zip (the .exe with its icon and version info).
 #   macOS  : new-omikron-<version>-macos-arm64.dmg (new-omikron.app, ad hoc signed, not notarized, and a link to Applications).
 #   Linux  : new-omikron-<version>-linux-x86_64.tar.gz (the binary, its icon, its .desktop).
 # Each also contains README.txt (for players), LICENSE.txt (GPL-3.0-or-later) and THIRD_PARTY_LICENSES.txt (libraries linked into the game).
@@ -66,7 +66,12 @@ if(APPLE)
 elseif(WIN32)
   install(TARGETS new-omikron RUNTIME DESTINATION .)
   set(CPACK_GENERATOR ZIP)
-  set(platform windows-x64)
+  # MSVC's target, not the host: the ARM64 build is cross-compiled from x64.
+  if(CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "ARM64")
+    set(platform windows-arm64)
+  else()
+    set(platform windows-x64)
+  endif()
 else()
   install(TARGETS new-omikron RUNTIME DESTINATION .)
   install(FILES packaging/linux/new-omikron.desktop DESTINATION .)

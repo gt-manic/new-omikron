@@ -6,7 +6,7 @@
 #                               their SHA-256 (sha256=<digest>  <name>, separated by ";") to $GITHUB_OUTPUT.
 #   checksums <id> <expected> : downloads the attached packages again, checks their digests against those of the jobs that built them
 #                               ("upload" format, separated by ";") and attaches SHA256SUMS (sha256sum format).
-#   publish <id>              : takes the Release out of draft, once the three packages and SHA256SUMS are attached.
+#   publish <id>              : takes the Release out of draft, once all the packages and SHA256SUMS are attached.
 # Variables: RELEASE_API (.../api/v1/repos/<owner>/<repo>) and RELEASE_TOKEN. Requires: curl, python3.
 set -eu
 

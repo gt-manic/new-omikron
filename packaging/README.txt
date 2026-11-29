@@ -1,12 +1,14 @@
 new-omikron
 ===========
 
-A modern, cross-platform, non-commercial reimplementation of the engine of
-Omikron: The Nomad Soul (1999). It runs the original game's data; it contains
-none of it.
+A modern, cross-platform reimplementation of the engine of Omikron: The Nomad
+Soul (1999). It runs the original game's data; it contains none of it.
+
+Project page, new versions and bug reports:
+https://github.com/gt-manic/new-omikron
 
 new-omikron is not affiliated with, endorsed by or connected to Quantic Dream
-or Eidos. Omikron: The Nomad Soul is a trademark of its respective owners.
+or Square Enix. Omikron: The Nomad Soul is a trademark of its respective owners.
 
 
 What you need
@@ -16,21 +18,20 @@ What you need
   for example from GOG or Steam). On macOS and Linux, copy or install the
   Windows version of the game anywhere you like; new-omikron reads it and
   keeps saved games in it, like the original.
-- Windows 10 or later (64-bit), macOS 13 or later (Apple Silicon), or a 64-bit
-  Linux distribution with glibc 2.35 or later (for example Ubuntu 22.04,
-  Debian 12, Fedora 36 and later).
+- Windows 10 or later (x64 or ARM64), macOS 13 or later (Apple Silicon), or
+  a 64-bit Linux distribution with glibc 2.35 or later (for example Ubuntu
+  22.04, Debian 12, Fedora 36 and later).
 - A GPU with Vulkan (Windows, Linux) or Metal (macOS).
 
 
 First launch: finding the game
 ------------------------------
 
-On Windows, new-omikron looks for the game installed by GOG or Steam. On Linux,
-it looks in your Steam library (games run through Proton). On macOS, it does
-not search anything.
-
-If the game is not found, new-omikron asks you for the game folder: select the
-folder that contains the IAM folder (for example "Omikron - The Nomad Soul").
+On the first launch, new-omikron opens a window asking for the game folder:
+select the folder that contains the IAM folder (for example "Omikron - The
+Nomad Soul"). It skips this when it finds the game by itself: on Windows, a
+game installed by GOG or Steam; on Linux, a game in your Steam library (run
+through Proton). On macOS, it always asks.
 The choice is remembered. To change it later, hold Shift while starting
 new-omikron and keep it down until its window opens: it asks for the folder
 again. You can also edit or delete the game_dir line of engine.ini (see below),

@@ -1,8 +1,9 @@
 name: Release
 
-# Pushing a vX.Y.Z tag publishes a release: the three packages (cmake/packaging.cmake) are built and attached to the tag's Release,
+# Pushing a vX.Y.Z tag publishes a release: the packages (cmake/packaging.cmake) are built and attached to the tag's Release,
 # created as a draft and published once all are there, with SHA256SUMS (digests of the re-downloaded packages, checked against the jobs' own).
-# No tests here: the tagged commit went through main's CI.
+# No tests here: the tagged commit went through main's CI. The Windows ARM64 package is cross-compiled on the x64 runner and never
+# tested there (no Windows on ARM machine): it is published as is.
 on:
   push:
     tags: ['v*']
@@ -55,6 +56,7 @@ jobs:
     runs-on: windows
     outputs:
       sha256: ${{ steps.attach.outputs.sha256 }}
+      sha256_arm64: ${{ steps.attach_arm64.outputs.sha256 }}
     defaults:
       run:
         shell: powershell
@@ -71,6 +73,13 @@ jobs:
       - name: Attach the package
         id: attach
         run: scripts\release.ps1 "${{ gitea.ref_name }}" "${{ needs.prepare.outputs.id }}" build\windows-release\package
+
+      - name: Build the ARM64 package
+        run: scripts\package.ps1 windows-arm64-release
+
+      - name: Attach the ARM64 package
+        id: attach_arm64
+        run: scripts\release.ps1 "${{ gitea.ref_name }}" "${{ needs.prepare.outputs.id }}" build\windows-arm64-release\package
 
   linux:
     needs: prepare
@@ -106,7 +115,7 @@ jobs:
           git checkout -q "${{ gitea.ref_name }}"
 
       - name: Checksums
-        run: scripts/release.sh checksums "${{ needs.prepare.outputs.id }}" "${{ needs.macos.outputs.sha256 }};${{ needs.windows.outputs.sha256 }};${{ needs.linux.outputs.sha256 }}"
+        run: scripts/release.sh checksums "${{ needs.prepare.outputs.id }}" "${{ needs.macos.outputs.sha256 }};${{ needs.windows.outputs.sha256 }};${{ needs.windows.outputs.sha256_arm64 }};${{ needs.linux.outputs.sha256 }}"
 
       - name: Publish the Release
         run: scripts/release.sh publish "${{ needs.prepare.outputs.id }}"
