@@ -16,7 +16,30 @@ The game is most likely playable from start to end, although no complete playthr
 and situations have been tested and compared with the original game, enough to expect that it can be played through
 to the end. Bugs may remain: reports are welcome.
 
-## Requirements
+## Running
+
+On the first launch, `new-omikron` opens a window to pick the folder of the game installation (the one with
+`Runtime.exe`), unless it is itself in that folder or finds the game in the usual GOG or Steam locations; the folder is
+remembered for later launches, and holding Shift at launch asks for it again. It can also be given with `--game-dir
+<folder>` or `OMIKRON_GAME_DIR`. Saved games stay in the installation's `IAM\GAMES`, like the original. Escape opens the
+pause menu, F11 toggles full screen, F1 shows the debug panel. Details, logs, settings and command-line arguments:
+[docs/RUNNING.md](docs/RUNNING.md).
+
+## Enhancements
+
+Out of the box, everything is off so you can enjoy the game just as it was in 1999. But if you really insist, a few
+extra pages in the Options menu let you turn on, among others:
+
+- **Widescreen** that widens the view instead of stretching it. Some parts stay in 4:3 because they use graphics made for
+  that format, and in 16:9 some 3D elements that the original 4:3 framing hides can become visible.
+- **60 fps** at the original game speed.
+- **Supersampling, MSAA, per-pixel lighting and ambient occlusion.**
+- **Right stick aiming** in first-person shooting, with adjustable stick sensitivity.
+- **Font scaling** with the resolution and a sharper vector rune font.
+
+All options and their values: [docs/ENHANCEMENTS.md](docs/ENHANCEMENTS.md).
+
+## Build requirements
 
 CMake ≥ 3.25, Ninja, a C++20 compiler (Clang or GCC on macOS and Linux, MSVC from Visual Studio 2022 or later on Windows), vcpkg with
 `VCPKG_ROOT` set, Python 3 with `capstone` (`python3 -m pip install capstone`), and an installation of the original game, with
@@ -41,29 +64,6 @@ On Windows, build from a Visual Studio "Developer PowerShell" prompt with the `w
 
 On the first `cmake --preset ...`, vcpkg downloads and builds the dependencies listed in `vcpkg.json`
 (SDL3, GLM, spdlog, doctest, Dear ImGui); later runs reuse the cache.
-
-## Running
-
-On the first launch, `new-omikron` opens a window to pick the folder of the game installation (the one with
-`Runtime.exe`), unless it is itself in that folder or finds the game in the usual GOG or Steam locations; the folder is
-remembered for later launches, and holding Shift at launch asks for it again. It can also be given with `--game-dir
-<folder>` or `OMIKRON_GAME_DIR`. Saved games stay in the installation's `IAM\GAMES`, like the original. Escape opens the
-pause menu, F11 toggles full screen, F1 shows the debug panel. Details, logs, settings and command-line arguments:
-[docs/RUNNING.md](docs/RUNNING.md).
-
-## Enhancements
-
-Out of the box, everything is off so you can enjoy the game just as it was in 1999. But if you really insist, a few
-extra pages in the Options menu let you turn on, among others:
-
-- **Widescreen** that widens the view instead of stretching it. Some parts stay in 4:3 because they use graphics made for
-  that format, and in 16:9 some 3D elements that the original 4:3 framing hides can become visible.
-- **60 fps** at the original game speed.
-- **Supersampling, MSAA, per-pixel lighting and ambient occlusion.**
-- **Right stick aiming** in first-person shooting, with adjustable stick sensitivity.
-- **Font scaling** with the resolution and a sharper vector rune font.
-
-All options and their values: [docs/ENHANCEMENTS.md](docs/ENHANCEMENTS.md).
 
 ## Documentation
 
