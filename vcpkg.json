@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
   "name": "new-omikron",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "builtin-baseline": "b8b8df2201ad8509b81a830fe0957bcb98e06c27",
   "dependencies": [
     {
