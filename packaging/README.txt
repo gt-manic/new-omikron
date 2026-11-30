@@ -29,9 +29,11 @@ First launch: finding the game
 
 On the first launch, new-omikron opens a window asking for the game folder:
 select the folder that contains the IAM folder (for example "Omikron - The
-Nomad Soul"). It skips this when it finds the game by itself: on Windows, a
-game installed by GOG or Steam; on Linux, a game in your Steam library (run
-through Proton). On macOS, it always asks.
+Nomad Soul"). It skips this when it finds the game by itself: when
+new-omikron itself (new-omikron.exe, the .AppImage file or new-omikron.app)
+is in the game folder, next to the IAM folder; on Windows, a game installed by
+GOG or Steam; on Linux, a game in your Steam library (run through Proton).
+Otherwise, on macOS, it always asks.
 The choice is remembered. To change it later, hold Shift while starting
 new-omikron and keep it down until its window opens: it asks for the folder
 again. You can also edit or delete the game_dir line of engine.ini (see below),

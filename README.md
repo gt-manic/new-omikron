@@ -45,10 +45,10 @@ On the first `cmake --preset ...`, vcpkg downloads and builds the dependencies l
 ## Running
 
 On the first launch, `new-omikron` opens a window to pick the folder of the game installation (the one with
-`Runtime.exe`), unless it finds the game in the usual GOG or Steam locations; the folder is remembered for later
-launches, and holding Shift at launch asks for it again. It can also be given with `--game-dir <folder>` or
-`OMIKRON_GAME_DIR`. Saved games stay in the installation's `IAM\GAMES`, like the original. Escape opens the pause
-menu, F11 toggles full screen, F1 shows the debug panel. Details, logs, settings and command-line arguments:
+`Runtime.exe`), unless it is itself in that folder or finds the game in the usual GOG or Steam locations; the folder is
+remembered for later launches, and holding Shift at launch asks for it again. It can also be given with `--game-dir
+<folder>` or `OMIKRON_GAME_DIR`. Saved games stay in the installation's `IAM\GAMES`, like the original. Escape opens the
+pause menu, F11 toggles full screen, F1 shows the debug panel. Details, logs, settings and command-line arguments:
 [docs/RUNNING.md](docs/RUNNING.md).
 
 ## Enhancements

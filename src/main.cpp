@@ -5,9 +5,10 @@
 // panel (hidden unless --debug). Quit from the game menu or by closing the window.
 //
 // Arguments:
-//   --game-dir D: game install. Otherwise OMIKRON_GAME_DIR, the folder remembered in `engine.ini`, known install locations
-//     (`core/game_locator`), then a folder dialog; the result is remembered in `engine.ini`. Holding Shift at launch asks for the
-//     folder again (not with --slot, --replay, --screenshot, --bench or --frames).
+//   --game-dir D: game install. Otherwise OMIKRON_GAME_DIR, the engine's own folder if it holds an install (not remembered), the
+//     folder remembered in `engine.ini`, known install locations (`core/game_locator`), then a folder dialog; the result of the
+//     last two is remembered in `engine.ini`. Holding Shift at launch asks for the folder again (not with --slot, --replay,
+//     --screenshot, --bench or --frames).
 //   --slot N: loads this save instead of the start menu; --save F: an `IAM\\GAMES` file instead of the install's.
 //   --speak S F N: N frames after load, character S (-1: player) speaks F (a `MORPH` file, e.g. 03119E.3DM).
 //   --tag-message ID N: N frames after load, `DisplayTagMessage(ID)` (opcode 0x5C): a type 0x10 `IAM\\OBJECT` (0x57 JONEKA diary,
@@ -199,6 +200,18 @@ int main(int argc, char** argv) {
 
   spdlog::info("new-omikron {}", omikron::engineVersion());
   const std::filesystem::path settingsFile = omikron::debug::preferencesDir().empty() ? std::filesystem::path() : omikron::debug::preferencesDir() / "engine.ini";
+  if (gameDir.empty()) {
+    // Next to the executable (or the AppImage / `.app` bundle): a copy placed in the game folder plays that game, and is not
+    // remembered, so that it does not change which game a copy elsewhere opens.
+    const char* basePath = SDL_GetBasePath();
+    const char* appImage = SDL_getenv("APPIMAGE");
+    const auto local = omikron::gameInstallNextToExecutable(basePath ? omikron::pathFromUtf8(basePath) : std::filesystem::path(),
+                                                            appImage && *appImage ? omikron::pathFromUtf8(appImage) : std::filesystem::path());
+    if (local) {
+      gameDir = *local;
+      spdlog::info("Game folder: {} (next to the executable)", omikron::pathToUtf8(gameDir));
+    }
+  }
   if (gameDir.empty()) gameDir = locateGameDir(settingsFile);
   if (!playFile.empty()) return playSound(gameDir, playFile, playLoop);
   const bool automatic = gameSlot >= 0 || !replayTrace.empty() || !screenshot.empty() || benchFrames > 0;  // no videos or dialogs

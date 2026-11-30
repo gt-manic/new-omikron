@@ -71,6 +71,29 @@ TEST_CASE("Game locator: an install in the chosen folder or one of its subfolder
   fs::remove_all(root);
 }
 
+TEST_CASE("Game locator: an install next to the executable, its AppImage or its .app bundle") {
+  const fs::path root = fs::temp_directory_path() / "new-omikron-test-game-locator-exe";
+  fs::remove_all(root);
+  const fs::path game = root / "Omikron";
+  makeInstall(game);
+  const fs::path resources = game / "new-omikron.app" / "Contents" / "Resources";
+  fs::create_directories(resources);
+  fs::create_directories(root / "mount");
+
+  // SDL's base path ends with a separator; the candidates are folders, without it.
+  CHECK(omikron::executableGameDirCandidates(game / "", {}) == std::vector<fs::path>{game});
+  CHECK(omikron::executableGameDirCandidates(resources / "", {}) == std::vector<fs::path>{resources, game});
+  CHECK(omikron::executableGameDirCandidates(root / "mount" / "", game / "new-omikron.AppImage") == std::vector<fs::path>{game, root / "mount"});
+  CHECK(omikron::executableGameDirCandidates({}, {}).empty());
+
+  CHECK(omikron::gameInstallNextToExecutable(game / "", {}) == game);
+  CHECK(omikron::gameInstallNextToExecutable(resources / "", {}) == game);
+  CHECK(omikron::gameInstallNextToExecutable(root / "mount" / "", game / "new-omikron.AppImage") == game);
+  CHECK_FALSE(omikron::gameInstallNextToExecutable(root / "mount" / "", {}));
+  CHECK_FALSE(omikron::gameInstallNextToExecutable(root / "", {}));  // subfolders are not searched
+  fs::remove_all(root);
+}
+
 TEST_CASE("Game locator: the libraries of a Steam install") {
   const fs::path root = fs::temp_directory_path() / "new-omikron-test-game-locator-steam";
   fs::remove_all(root);

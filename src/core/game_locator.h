@@ -16,6 +16,13 @@ bool isGameInstall(const std::filesystem::path& dir);
 // `dir` itself, else the first direct subfolder in alphabetical order (the player picked "GOG Games" or the library folder).
 std::optional<std::filesystem::path> findGameInstallIn(const std::filesystem::path& dir);
 
+// The folders to try for an install next to the engine itself, in order: the folder holding the AppImage file (`appImage`, the
+// `APPIMAGE` variable; the base path is then its read-only mount), the base path (`SDL_GetBasePath`: the executable's folder,
+// or `Contents/Resources` in a macOS bundle), and the folder holding the `.app` bundle the base path is in.
+std::vector<std::filesystem::path> executableGameDirCandidates(const std::filesystem::path& basePath, const std::filesystem::path& appImage);
+// The first of these that holds an install (the folder itself, not its subfolders).
+std::optional<std::filesystem::path> gameInstallNextToExecutable(const std::filesystem::path& basePath, const std::filesystem::path& appImage);
+
 // Valid installs at this system's known locations, deduplicated, in search order (Windows: GOG then Steam; Linux: Steam; macOS: none).
 std::vector<std::filesystem::path> knownGameInstalls();
 

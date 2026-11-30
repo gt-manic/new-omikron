@@ -6,13 +6,16 @@
 
 ### Game folder
 
-It reads the game installation from `--game-dir <folder>`, else `OMIKRON_GAME_DIR`, else the folder remembered in
-`engine.ini` (`game_dir`), else the system's known locations, where the game already runs without this project (Windows:
-GOG and Steam; Linux: the Steam library, Proton; macOS: none), else the player picks it in a dialog. The folder found or
-picked is remembered in `engine.ini`.
+It reads the game installation from `--game-dir <folder>`, else `OMIKRON_GAME_DIR`, else the engine's own folder when it
+holds the game (the executable's folder; for an AppImage, the folder of the `.AppImage` file; for a macOS bundle, the folder
+holding `new-omikron.app`), else the folder remembered in `engine.ini` (`game_dir`), else the system's known locations,
+where the game already runs without this project (Windows: GOG and Steam; Linux: the Steam library, Proton; macOS: none),
+else the player picks it in a dialog. The folder found at a known location or picked is remembered in `engine.ini`; the
+engine's own folder is not, so a copy placed in a game folder does not change which game another copy opens.
 
 Holding Shift at launch, until the window opens, asks for it again (the choice applies to this launch, wherever the
-current folder came from, and is remembered; `--game-dir` and `OMIKRON_GAME_DIR` still take precedence on later launches).
+current folder came from, and is remembered; `--game-dir`, `OMIKRON_GAME_DIR` and a game in the engine's own folder still
+take precedence on later launches).
 
 ### Saves, settings and log
 

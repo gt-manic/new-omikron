@@ -180,6 +180,27 @@ std::optional<fs::path> findGameInstallIn(const fs::path& dir) {
   return std::nullopt;
 }
 
+std::vector<fs::path> executableGameDirCandidates(const fs::path& basePath, const fs::path& appImage) {
+  std::vector<fs::path> candidates;
+  if (!appImage.empty() && appImage.has_parent_path()) addUnique(candidates, appImage.parent_path());
+  if (basePath.empty()) return candidates;
+  const fs::path base = basePath.has_filename() ? basePath : basePath.parent_path();  // SDL ends it with a separator
+  addUnique(candidates, base);
+  for (fs::path p = base; p.has_relative_path(); p = p.parent_path()) {
+    if (lower(pathToUtf8(p.filename())).ends_with(".app")) {
+      addUnique(candidates, p.parent_path());
+      break;
+    }
+  }
+  return candidates;
+}
+
+std::optional<fs::path> gameInstallNextToExecutable(const fs::path& basePath, const fs::path& appImage) {
+  for (const fs::path& dir : executableGameDirCandidates(basePath, appImage))
+    if (isGameInstall(dir)) return dir;
+  return std::nullopt;
+}
+
 std::vector<fs::path> parseSteamLibraryFolders(std::string_view vdf) {
   std::vector<fs::path> folders;
   for (const VdfPair& pair : vdfPairs(vdf)) {
