@@ -228,6 +228,15 @@ void SoundDevice::spatialize(VoiceRecord& v) {
   const float dy = v.params.position[1] - listener_.position[1];
   const float dz = v.params.position[2] - listener_.position[2];
   const float d = std::sqrt(dx * dx + dy * dy + dz * dz);
+  // A NaN position is real: effect paths whose type-3 node has no parent path emit at NaN (`EffectSystem::pointAndMatrix`, as in
+  // the original), e.g. effect 14 of area 222 when Kay'l comes out of the vortex. DirectSound mixes each buffer on its own, so such
+  // a voice cannot silence the others; here a NaN gain would poison the shared mix (music included) until the voice ends.
+  // Deviation (DirectSound's handling of a NaN position is unverified): the voice is inaudible.
+  if (!std::isfinite(d)) {
+    b.gain3d = 0;
+    b.balance3d = 0;
+    return;
+  }
   const float minD = v.params.minDistance > 0 ? v.params.minDistance : 1.0f;
   const float maxD = std::max(v.params.maxDistance, minD);
   b.gain3d = d <= minD ? 1.0f : minD / std::min(d, maxD);

@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
 
 #include <array>
+#include <cmath>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -497,6 +498,34 @@ TEST_CASE("Sound device: play, loop, end, out-of-range rejection, mixing") {
   CHECK(dev.releaseBuffer(b));
   CHECK(dev.activeVoiceCount() == 0);
   CHECK(dev.bufferCount() == 0);
+}
+
+// Effect 14 of area 222 (Kay'l out of the vortex) emits at a NaN position: its voices must not silence the rest of the mix.
+TEST_CASE("Sound device: a DirectSound3D voice at a NaN position does not silence the mix") {
+  audio::SoundDevice dev;
+  dev.set3dMode(true);
+  audio::SoundDevice::Pcm pcm;
+  pcm.sampleRate = 22050;
+  pcm.channels = 1;
+  pcm.bitsPerSample = 16;
+  const int16_t samples[4] = {1000, 2000, -3000, 4000};
+  pcm.bytes.assign(reinterpret_cast<const uint8_t*>(samples), reinterpret_cast<const uint8_t*>(samples) + 8);
+  const uint16_t music = dev.createBuffer(pcm);
+  const uint16_t effect = dev.createBuffer(pcm);
+  REQUIRE(dev.play(music, true, true));
+  audio::SoundDevice::Voice3dParams p;
+  for (float& c : p.position) c = std::nanf("");
+  p.minDistance = 78.0f;
+  p.maxDistance = 586.0f;
+  REQUIRE(dev.playSound3D(effect, true, &p, 0) == 0);
+  dev.update3DVoices();
+  REQUIRE(dev.voiceState(0).playing);
+  std::vector<int16_t> out(2 * 4);
+  dev.render(out.data(), 4);
+  CHECK(out[0] == 1000);  // the music alone: the NaN voice is inaudible
+  CHECK(out[1] == 1000);
+  CHECK(out[6] == 4000);
+  CHECK(out[7] == 4000);
 }
 
 TEST_CASE("Game audio: music ramp-up, 0x83 fade, player death, settings volumes (UpdateAudioVolumes)") {
