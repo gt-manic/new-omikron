@@ -268,7 +268,8 @@ TEST_CASE("DisplayTagMessage / UpdateCutsceneSequence: a newspaper image ends on
 
 // Opcode 0x5E `LoadTagBitmap` on a real session: `IMAGES\000012.BMP` (`%06lx.BMP`), `SuspendGameInput` (Cutscene state, previous
 // state saved, driver without input, keys cleared, game inactive), the image copied to the screen, then the end on the first key
-// (`UpdateCutsceneSequence`). No game script uses it.
+// (`UpdateCutsceneSequence`). Four area scripts use it (`corpus scripts --sites 0x5e`): area 56 @0x787 (image 18), area 76
+// @0x2b12 and @0x2b1e (images 32 and 33), area 98 @0x14e3 (image 20, then `DisplayTagMessage` 522 shown over it).
 TEST_CASE("LoadTagBitmap (0x5E): cutscene image by id ends on the first key") {
   const char* gameDir = std::getenv("OMIKRON_GAME_DIR");
   if (!gameDir) {
