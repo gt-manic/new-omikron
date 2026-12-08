@@ -435,7 +435,8 @@ void Duel::seedRandomDuelCamera(float height) {
   const Perso& pb = persoOf(b_);
   if (!seeded_) {
     const Perso& knocked = a_.state == 0xB ? pa : pb;
-    const float length = knocked.control ? knocked.control->length() : 0.0f;  // `FUN_0045acf0`: slot +0x08 read as int
+    // `GetPersoControlAnimationLength` (0x45acf0): slot +0x08 read as int
+    const float length = knocked.control ? knocked.control->length() : 0.0f;
     const uint32_t draw = static_cast<uint32_t>(rand(kCameraSeedCaller));
     const float turn = f(static_cast<double>(static_cast<float>(draw % 0x5a)) - -180.0);
     seedRate_ = f(static_cast<double>(turn) / static_cast<float>(static_cast<uint32_t>(length)));
