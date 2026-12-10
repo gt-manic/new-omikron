@@ -37,6 +37,8 @@
 //   NOFMV or --nofmv: as in the original (`g_bSkipIntro`), no `FLIS` video (no intro, no GAME after a minute idle in the menu).
 //     Implied by --slot, --replay, --screenshot and --bench. During a video a key stops it, left Alt also skips the rest of the
 //     intro. The title screen (`IMAGES\OMIKRON.BMP`, 5 s) follows, even with NOFMV; automatic modes skip it.
+//   --fullscreen / --windowed: window state at launch. Otherwise the F11 state when the game last quit (`engine.ini`, written on
+//     quit), except in automatic modes (--slot, --replay, --screenshot, --bench), which start windowed.
 //   --debug: shows the debug panel at start. --game: accepted, no effect (old name of this mode).
 
 #include <SDL3/SDL.h>
@@ -127,6 +129,15 @@ void rememberGameDir(const std::filesystem::path& settingsFile, const std::files
   if (!omikron::game::saveEngineSettings(settingsFile, settings.value(), &error)) spdlog::warn("Game folder: {}", error);
 }
 
+// Remembers the window state (F11) in `engine.ini` for the next launch, keeping the other settings.
+void rememberFullscreen(const std::filesystem::path& settingsFile, bool fullscreen) {
+  auto settings = omikron::game::loadEngineSettings(settingsFile);
+  if (settingsFile.empty() || !settings.ok() || settings.value().fullscreen == fullscreen) return;
+  settings.value().fullscreen = fullscreen;
+  std::string error;
+  if (!omikron::game::saveEngineSettings(settingsFile, settings.value(), &error)) spdlog::warn("Fullscreen: {}", error);
+}
+
 // The install folder without asking: the one in `engine.ini` if still valid, else the first known install (remembered); empty if none.
 std::filesystem::path locateGameDir(const std::filesystem::path& settingsFile) {
   if (auto settings = omikron::game::loadEngineSettings(settingsFile); settings.ok() && !settings.value().gameDir.empty()) {
@@ -155,6 +166,7 @@ int main(int argc, char** argv) {
   if (const char* env = SDL_getenv("OMIKRON_GAME_DIR"); env && *env) gameDir = omikron::pathFromUtf8(env);
   std::string playFile;
   bool playLoop = false;
+  std::optional<bool> fullscreenArg;
   for (int i = 1; i < argc; ++i) {
     if (std::strcmp(argv[i], "--play") == 0 && i + 1 < argc) playFile = argv[i + 1];
     if (std::strcmp(argv[i], "--loop") == 0) playLoop = true;
@@ -164,6 +176,8 @@ int main(int argc, char** argv) {
     }
     if (std::strcmp(argv[i], "NOFMV") == 0 || std::strcmp(argv[i], "--nofmv") == 0) noFmv = true;  // as `WinMain` does
     if (std::strcmp(argv[i], "--debug") == 0) debugPanel = true;
+    if (std::strcmp(argv[i], "--fullscreen") == 0) fullscreenArg = true;
+    if (std::strcmp(argv[i], "--windowed") == 0) fullscreenArg = false;
     if (std::strcmp(argv[i], "--deterministic") == 0) deterministic = true;
     if (std::strcmp(argv[i], "--realtime") == 0) realtime = true;
     if (std::strcmp(argv[i], "--force-noise") == 0) forceNoise = true;
@@ -235,6 +249,17 @@ int main(int argc, char** argv) {
     } else {
       spdlog::info("Game folder: {} (kept)", omikron::pathToUtf8(gameDir));
     }
+  }
+
+  // Fullscreen after the folder dialog (a modal dialog over a fullscreen window is unreliable, a separate Space on macOS).
+  bool fullscreen = fullscreenArg.value_or(false);
+  if (!fullscreenArg && !automatic) {
+    if (auto settings = omikron::game::loadEngineSettings(settingsFile); settings.ok()) fullscreen = settings.value().fullscreen;
+  }
+  if (fullscreen) {
+    SDL_SetWindowFullscreen(app.window, true);
+    SDL_SyncWindow(app.window);
+    spdlog::info("Window: fullscreen");
   }
 
   // Traces, captures and benchmarks only make sense at `dt` = 1; `--slot` too unless --realtime.
@@ -347,7 +372,8 @@ int main(int argc, char** argv) {
     if (maxFrames >= 0 && ++frame >= maxFrames) running = false;
   }
 
-  game.shutdown();
+  game.shutdown();  // the session may have rewritten `engine.ini` (options): read it again before adding the window state
+  if (!automatic) rememberFullscreen(settingsFile, (SDL_GetWindowFlags(app.window) & SDL_WINDOW_FULLSCREEN) != 0);
   app.shutdown();
   return 0;
 }

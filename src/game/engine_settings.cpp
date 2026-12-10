@@ -83,6 +83,9 @@ EngineSettings EngineSettings::parse(std::string_view text) {
     } else if (key == "subtitles") {
       if (value == "on") s.subtitles = true;
       else if (value == "off") s.subtitles = false;
+    } else if (key == "fullscreen") {
+      if (value == "on") s.fullscreen = true;
+      else if (value == "off") s.fullscreen = false;
     } else if (key == "left_stick_sensitivity" || key == "right_stick_sensitivity") {
       int level = -1;
       const auto [last, ec] = std::from_chars(value.data(), value.data() + value.size(), level);
@@ -113,6 +116,7 @@ std::string EngineSettings::serialize() const {
   out << "subtitles = " << (subtitles ? "on" : "off") << "  # on | off (page Interface Enhancement)\n";
   out << "left_stick_sensitivity = " << leftStickSensitivity << "  # 0 .. 100 (page Joypad Enhancement)\n";
   out << "right_stick_sensitivity = " << rightStickSensitivity << "  # 0 .. 100 (page Joypad Enhancement)\n";
+  out << "fullscreen = " << (fullscreen ? "on" : "off") << "  # off | on (F11 state when the game last quit)\n";
   if (!gameDir.empty()) out << "# Game installation folder (found or chosen on first launch)\ngame_dir = " << gameDir << "\n";
   return out.str();
 }

@@ -127,3 +127,12 @@ TEST_CASE("engine.ini: the remembered game folder, read to the end of the line")
   CHECK(omikron::game::EngineSettings::parse(s.serialize()) == s);
   CHECK(omikron::game::EngineSettings::parse("game_dir =  /home/joueur/Omikron  \n# game_dir = autre\n").gameDir == "/home/joueur/Omikron");
 }
+
+TEST_CASE("engine.ini: the window state at launch (last F11 state)") {
+  omikron::game::EngineSettings s;
+  CHECK_FALSE(s.fullscreen);  // windowed by default
+  s.fullscreen = true;
+  CHECK(omikron::game::EngineSettings::parse(s.serialize()) == s);
+  CHECK(omikron::game::EngineSettings::parse("fullscreen = on  # off | on\n").fullscreen);
+  CHECK_FALSE(omikron::game::EngineSettings::parse("fullscreen = yes\n").fullscreen);  // invalid: the default stays
+}
