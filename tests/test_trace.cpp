@@ -266,11 +266,14 @@ TEST_CASE("Oracle tools: trace_dump --verify and trace_diff accept engine traces
   produce(a);
   produce(b);
   const std::string dir = tools;
+  // The interpreter CMake found, not `python` from the PATH: on Windows that name can resolve to the Microsoft Store
+  // alias, which only prints "Python was not found" (exit code 9009).
   // Double quotes (understood by `sh` and `cmd`); `cmd /c` strips the first and last ones of the line, hence the extra pair.
+  const std::string python = "\"" OMIKRON_PYTHON_EXECUTABLE "\" ";
 #ifdef _WIN32
-  const auto run = [](const std::string& args) { return std::system(("\"python " + args + " > NUL\"").c_str()); };
+  const auto run = [&](const std::string& args) { return std::system(("\"" + python + args + " > NUL\"").c_str()); };
 #else
-  const auto run = [](const std::string& args) { return std::system(("python3 " + args + " > /dev/null").c_str()); };
+  const auto run = [&](const std::string& args) { return std::system((python + args + " > /dev/null").c_str()); };
 #endif
   CHECK(run("\"" + dir + "/trace_dump.py\" \"" + a + "\" --verify") == 0);
   CHECK(run("\"" + dir + "/trace_dump.py\" \"" + a + "\" --kind op op_end") == 0);

@@ -292,10 +292,14 @@ class GameSession {
   struct DisplayControl {
     std::function<std::vector<OptionsScreen::Host::DisplayMode>()> modes;
     std::function<void(int width, int height)> apply;
+    std::function<void(bool fullscreen)> fullscreen;  // the "Fullscreen" option
     std::function<std::string()> deviceName;
     std::function<bool(int samples)> msaaSupported;
   };
   void setDisplayControl(DisplayControl control) { displayControl_ = std::move(control); }
+  // The window entered or left fullscreen (option, F11, window controls): the "Fullscreen" setting follows and, with
+  // `enableSettingsWriteBack`, only that key is written to the engine settings file at once.
+  void windowFullscreenChanged(bool fullscreen);
   // Input devices, unknown to the engine: the options screen reads the button to bind (`GetFirstPressedButton`).
   struct InputControl {
     std::function<bool(int deviceMask, uint32_t& code)> firstPressedButton;
@@ -614,6 +618,9 @@ class GameSession {
     std::vector<OptionsScreen::Host::DisplayMode> displayModes() override { return session_.displayControl_.modes ? session_.displayControl_.modes() : std::vector<DisplayMode>{}; }
     void applyDisplayMode(int width, int height) override {
       if (session_.displayControl_.apply) session_.displayControl_.apply(width, height);
+    }
+    void applyFullscreen(bool fullscreen) override {
+      if (session_.displayControl_.fullscreen) session_.displayControl_.fullscreen(fullscreen);
     }
     std::string graphicsDeviceName() override { return session_.displayControl_.deviceName ? session_.displayControl_.deviceName() : std::string(); }
     bool msaaSupported(int samples) override { return !session_.displayControl_.msaaSupported || session_.displayControl_.msaaSupported(samples); }

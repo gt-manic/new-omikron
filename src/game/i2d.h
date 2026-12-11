@@ -228,6 +228,9 @@ class I2dScreens {
     void applyDisplayMode(int width, int height) override {
       if (inner_ != nullptr) inner_->applyDisplayMode(width, height);
     }
+    void applyFullscreen(bool fullscreen) override {
+      if (inner_ != nullptr) inner_->applyFullscreen(fullscreen);
+    }
     std::string graphicsDeviceName() override { return inner_ != nullptr ? inner_->graphicsDeviceName() : std::string(); }
     bool msaaSupported(int samples) override { return inner_ == nullptr || inner_->msaaSupported(samples); }
     bool firstPressedButton(int deviceMask, uint32_t& code) override { return inner_ != nullptr && inner_->firstPressedButton(deviceMask, code); }

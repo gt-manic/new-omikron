@@ -128,7 +128,8 @@ add_executable(omikron_tests
 target_link_libraries(omikron_tests PRIVATE omikron_core doctest::doctest)
 target_compile_definitions(omikron_tests PRIVATE
   OMIKRON_TEST_DATA_DIR="${OMIKRON_GENERATED_DATA_DIR}/data"   # references generated from the game (cmake/game_data.cmake)
-  OMIKRON_ORACLE_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")  # recorded from the original at run time; absent from public copies
+  OMIKRON_ORACLE_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data"   # recorded from the original at run time; absent from public copies
+  OMIKRON_PYTHON_EXECUTABLE="${Python3_EXECUTABLE}")           # runs the oracle tools; a bare `python` can hit the Windows Store alias
 add_dependencies(omikron_tests omikron_goldens)
 
 add_test(NAME omikron_tests COMMAND omikron_tests)

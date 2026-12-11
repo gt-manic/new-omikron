@@ -67,8 +67,9 @@ struct EngineSettings {
   // its dead zone (`game::leftStickDeadZone`), the right (aiming) through its gain (`game::rightStickGain`). 50: pre-option values.
   int leftStickSensitivity = 50;
   int rightStickSensitivity = 50;
-  // Start in Fullscreen (`main.cpp` reads it at launch; F11 then toggles for the session only); --fullscreen / --windowed override
-  // it. Off: windowed.
+  // Fullscreen: applied at once (`OptionsScreen::Host::applyFullscreen`) and at launch (`main.cpp`); follows the window when F11
+  // or its own controls switch it (`GameSession::windowFullscreenChanged`). --fullscreen / --windowed override it for one launch.
+  // Off: windowed.
   bool fullscreen = false;
   // Game installation folder (UTF-8) found by the engine or chosen by the player (`main.cpp`, `core/game_locator`), reread on later
   // launches; empty: not known yet. Read verbatim to the end of the line (a `#` can be part of the path).

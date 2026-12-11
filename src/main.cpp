@@ -37,8 +37,9 @@
 //   NOFMV or --nofmv: as in the original (`g_bSkipIntro`), no `FLIS` video (no intro, no GAME after a minute idle in the menu).
 //     Implied by --slot, --replay, --screenshot and --bench. During a video a key stops it, left Alt also skips the rest of the
 //     intro. The title screen (`IMAGES\OMIKRON.BMP`, 5 s) follows, even with NOFMV; automatic modes skip it.
-//   --fullscreen / --windowed: window state at launch. Otherwise the "Start in Fullscreen" option (`engine.ini`), except in
-//     automatic modes (--slot, --replay, --screenshot, --bench), which start windowed. F11 does not change the option.
+//   --fullscreen / --windowed: window state for this launch, the "Fullscreen" option (`engine.ini`) unchanged. Otherwise that
+//     option, except in automatic modes (--slot, --replay, --screenshot, --bench), which start windowed. F11 switches the
+//     window and the option with it.
 //   --debug: shows the debug panel at start. --game: accepted, no effect (old name of this mode).
 
 #include <SDL3/SDL.h>
@@ -250,6 +251,8 @@ int main(int argc, char** argv) {
   if (fullscreen) {
     SDL_SetWindowFullscreen(app.window, true);
     SDL_SyncWindow(app.window);
+    SDL_PumpEvents();
+    SDL_FlushEvents(SDL_EVENT_WINDOW_ENTER_FULLSCREEN, SDL_EVENT_WINDOW_LEAVE_FULLSCREEN);  // the option does not follow this one
     spdlog::info("Window: fullscreen");
   }
 

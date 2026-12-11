@@ -2613,6 +2613,16 @@ void GameSession::loadSettings() {
   graph_.setDisplayMode(settings_.windowMode);  // `InitializeRenderer(g_dwGameSettings._1_1_)`: read once, before the first decor
 }
 
+void GameSession::windowFullscreenChanged(bool fullscreen) {
+  engineSettings_.fullscreen = fullscreen;
+  i2d_.options().refreshFullscreen();
+  if (!writeBackSettings_ || engineSettingsPath_.empty()) return;
+  auto stored = loadEngineSettings(engineSettingsPath_);
+  if (!stored.ok() || stored.value().fullscreen == fullscreen) return;
+  stored.value().fullscreen = fullscreen;  // the other keys as saved: unsaved changes of the page stay unsaved
+  if (std::string error; !saveEngineSettings(engineSettingsPath_, stored.value(), &error)) fail(error);
+}
+
 // Settings to the systems that read them: fight difficulty and duel camera orbit, shooting difficulty, street activity
 // (passer spacing), mouse.
 void GameSession::applySettings() {

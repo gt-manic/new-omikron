@@ -197,6 +197,7 @@ bool GameView::init(SDL_GPUDevice* gpu, SDL_Window* window, const std::filesyste
     return game::selectDisplayModes(sizes, desktopWidth, desktopHeight);
   };
   display.apply = [window](int width, int height) { applyWindowResolution(window, width, height); };
+  display.fullscreen = [window](bool fullscreen) { SDL_SetWindowFullscreen(window, fullscreen); };
   display.deviceName = [gpu] { return gpuDriverName(gpu); };
   display.msaaSupported = [this](int samples) { return msaaSupported(samples); };
   session_->setDisplayControl(std::move(display));
@@ -487,6 +488,9 @@ void GameView::handleEvent(const SDL_Event& ev) {
     mouseX_ += ev.motion.xrel;
     mouseY_ += ev.motion.yrel * static_cast<float>(timing_.frameRate()) / static_cast<float>(FrameTiming::kOriginalFrameRate);  // see `step`
   }
+  // Whatever switched the window (the "Fullscreen" option, F11, the window's own controls), the option follows.
+  if (session_ && (ev.type == SDL_EVENT_WINDOW_ENTER_FULLSCREEN || ev.type == SDL_EVENT_WINDOW_LEAVE_FULLSCREEN))
+    session_->windowFullscreenChanged(ev.type == SDL_EVENT_WINDOW_ENTER_FULLSCREEN);
   if (ev.type == SDL_EVENT_KEY_DOWN && ev.key.key == SDLK_ESCAPE && !ev.key.repeat) escapeDown_ = true;
   if (ev.type == SDL_EVENT_KEY_UP && ev.key.key == SDLK_ESCAPE) escapeDown_ = false;
   // `HandleGameWindowMessage` (0x438c00), `WM_CHAR`: the typed ANSI character, repeats included. SDL gives UTF-8: Latin-1 letters

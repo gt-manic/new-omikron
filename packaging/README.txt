@@ -59,7 +59,7 @@ Controls
 
 The original game's keys and mouse, and a game controller. Escape opens the
 pause menu, F11 toggles full screen, F1 shows the debug panel. The options
-screen has three extra pages: "Video Enhancement" (start in fullscreen,
+screen has three extra pages: "Video Enhancement" (fullscreen,
 widescreen, lighting, film grain, and more), "Joypad Enhancement" (right
 stick aiming, stick sensitivity) and "Interface Enhancement" (subtitles,
 font scaling, and more).

@@ -12,7 +12,7 @@ Intermédiaire / Important, Proche / Loin in French).
 
 | Option | Values | What it changes in the game |
 |---|---|---|
-| Start in Fullscreen | **Off**, On | Starts the game in full screen at the next launch. F11 still switches at any time, without changing this option. |
+| Fullscreen | **Off**, On | Switches the window to full screen or back at once, and the game starts that way at the next launch. F11 (or the window's own controls) switches too and moves this option with it. |
 | Widescreen | **Off**, On | Widens the field of view at the sides on a widescreen display, instead of stretching the 4:3 image. The interface keeps its proportions in a centered 4:3 frame; the HUD sticks to the real screen edges. |
 | Frame Rate | **30 fps**, 60 fps | The game's frames per second. At 60, motion is smoother and advances at the same speed; what the original computes per frame rather than per unit of time (camera damping, for example) goes faster, as in the original on a 60 Hz display. |
 | Texture Filtering | **Bilinear**, Nearest | `Nearest` shows 3D textures as sharp pixels instead of smoothing them. |

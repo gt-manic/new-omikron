@@ -35,8 +35,8 @@ inline constexpr int kOptionCount = 74;
 // included). They are choice lists (category 0); their apply / reload functions are engine ids (`0xE000000x`), not original
 // addresses, and their labels come from `engineOptionText` (section `kEngineTextSection`). No original page carries them:
 // the root has three extra category 2 rows, each opening an engine page:
-// - "Video Enhancement", after "Video": page `kEngineClassVideoEnhancements` (copy of the Game page) with Start in
-//   Fullscreen (read at launch by `main.cpp`), Widescreen,
+// - "Video Enhancement", after "Video": page `kEngineClassVideoEnhancements` (copy of the Game page) with Fullscreen
+//   (applied at once, `Host::applyFullscreen`, and at launch by `main.cpp`), Widescreen,
 //   Frame Rate, Texture Filtering, Supersampling, MSAA (only the sample counts the GPU accepts), Enhanced Lighting,
 //   Ambient Occlusion, Smooth Light Transitions, Film Grain, Crowd Detail (see the matching `EngineSettings` fields);
 // - "Joypad Enhancement", after "Controls": page `kEngineClassJoypadEnhancements` (copy of the Joypad page for its sliders,
@@ -53,7 +53,7 @@ inline constexpr int kOptionTextureFilter = kOptionCount, kOptionSupersampling =
                      kOptionFilmGrain = kOptionCount + 10, kOptionCrowdDetail = kOptionCount + 11, kOptionLoadingLogo = kOptionCount + 12,
                      kOptionJoypadEnhancements = kOptionCount + 13, kOptionLeftStickSensitivity = kOptionCount + 14, kOptionRightStickSensitivity = kOptionCount + 15,
                      kOptionSubtitles = kOptionCount + 16, kOptionVideoEnhancements = kOptionCount + 17, kOptionMsaa = kOptionCount + 18,
-                     kOptionFrameRate = kOptionCount + 19, kOptionStartFullscreen = kOptionCount + 20;
+                     kOptionFrameRate = kOptionCount + 19, kOptionFullscreen = kOptionCount + 20;
 inline constexpr int32_t kEngineTextSection = 0x7E00;
 // Language of the installation texts. `Runtime.exe` is identical in the English and French versions (no language variable;
 // multilingual exe tables such as slider map places are compared in all five languages): only the `IAM` files differ.
@@ -100,6 +100,8 @@ class OptionsScreen {
     virtual std::vector<DisplayMode> displayModes() { return {}; }
     // `ApplyDisplayModeIndex` (0x43ac70): the window (or fullscreen mode) takes this size.
     virtual void applyDisplayMode(int /*width*/, int /*height*/) {}
+    // "Fullscreen" (engine option): the window enters or leaves fullscreen.
+    virtual void applyFullscreen(bool /*fullscreen*/) {}
     // `EnumDirect3DDevices` (0x43a3f0): name of the 3D device in use (the GPU driver).
     virtual std::string graphicsDeviceName() { return {}; }
     // Whether the GPU accepts `samples` (2, 4 or 8) samples per pixel for the world scene; limits the MSAA choices ("Off" always stays).
@@ -125,6 +127,8 @@ class OptionsScreen {
 
   // Engine pages and rows (on by default); off, pages are exactly the original's (machine-code comparisons).
   void showEngineOptions(bool on) { engineOptions_ = on; }
+  // The "Fullscreen" row shows the setting again (the window changed from outside the page: F11, window controls).
+  void refreshFullscreen() { clamp(kOptionFullscreen); }
 
   // Screen state (tests).
   int32_t optionWord(int option, size_t word) const { return records_[static_cast<size_t>(option)][word]; }
