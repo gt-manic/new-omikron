@@ -31,9 +31,9 @@ The version number comes from `git describe` (`vX.Y.Z` tags, `cmake/version.cmak
 ### Keys
 
 Escape opens the game's pause menu, F11 toggles full screen, F1 shows or hides the ImGui debug panel (hidden by default).
-The full-screen state when the game quits is saved in `engine.ini` (`fullscreen = on | off`) and restored at the next
-launch; `--fullscreen` or `--windowed` override it for one launch. `--slot`, `--replay`, `--screenshot` and `--bench` start
-windowed unless `--fullscreen` is given, and do not save the state.
+The game starts in full screen when "Start in Fullscreen" is on (Options, Video Enhancement; `fullscreen = on` in
+`engine.ini`); F11 does not change that option. `--fullscreen` or `--windowed` override it for one launch. `--slot`,
+`--replay`, `--screenshot` and `--bench` start windowed unless `--fullscreen` is given.
 Quit through the game's menu ("Quit") or by closing the window.
 
 ### Command-line arguments
@@ -51,7 +51,7 @@ Useful for debugging (details at the top of `src/main.cpp`):
 - `--seed N`: the random seed.
 - `--run-frames F` and `--screenshot f.bmp`: advances the engine then captures the view off screen.
 - `--bench N [--bench-csv f.csv]`: per-phase timing.
-- `--fullscreen`, `--windowed`: window state at launch (otherwise the one saved in `engine.ini`).
+- `--fullscreen`, `--windowed`: window state at launch (otherwise the "Start in Fullscreen" option).
 - `--debug`: shows the debug panel from the start.
 
 ## Development viewers: `omikron-viewer`

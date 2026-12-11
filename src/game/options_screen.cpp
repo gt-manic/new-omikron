@@ -78,7 +78,7 @@ constexpr PageConfig kPages[] = {
     {kClsController, {{{0x16, 0}, {0x17, 0}, {0x18, 0}, {0x19, 0}, {kOptionBack, kClsControls}, none, none, none, none, none, none, none, none, none, none, none}}},
     {kClsDevice, {{{0x1A, 0}, {0x1B, 0}, {kOptionBack, kClsControls}, none, none, none, none, none, none, none, none, none, none, none, none, none}}},
     // As on original pages, the first slot is the title: the root row's category 2 label, no child page (disabled).
-    {ui::kEngineClassVideoEnhancements, {{{kOptionVideoEnhancements, 0}, {kOptionWidescreen, 0}, {kOptionFrameRate, 0}, {kOptionTextureFilter, 0}, {kOptionSupersampling, 0}, {kOptionMsaa, 0}, {kOptionEnhancedLighting, 0}, {kOptionAmbientOcclusion, 0}, {kOptionSmoothLightTransitions, 0}, {kOptionFilmGrain, 0}, {kOptionCrowdDetail, 0}, {kOptionBack, kClsConfirm}, none, none, none, none}}},
+    {ui::kEngineClassVideoEnhancements, {{{kOptionVideoEnhancements, 0}, {kOptionStartFullscreen, 0}, {kOptionWidescreen, 0}, {kOptionFrameRate, 0}, {kOptionTextureFilter, 0}, {kOptionSupersampling, 0}, {kOptionMsaa, 0}, {kOptionEnhancedLighting, 0}, {kOptionAmbientOcclusion, 0}, {kOptionSmoothLightTransitions, 0}, {kOptionFilmGrain, 0}, {kOptionCrowdDetail, 0}, {kOptionBack, kClsConfirm}, none, none, none}}},
     {ui::kEngineClassInterfaceEnhancements, {{{kOptionInterfaceEnhancements, 0}, {kOptionSubtitles, 0}, {kOptionFontScaling, 0}, {kOptionVectorRuneFont, 0}, {kOptionLoadingLogo, 0}, {kOptionBack, kClsConfirm}, none, none, none, none, none, none, none, none, none, none}}},
     {ui::kEngineClassJoypadEnhancements, {{{kOptionJoypadEnhancements, 0}, {kOptionRightStickAiming, 0}, {kOptionLeftStickSensitivity, 0}, {kOptionRightStickSensitivity, 0}, {kOptionBack, kClsConfirm}, none, none, none, none, none, none, none, none, none, none, none}}},
 };
@@ -91,21 +91,23 @@ constexpr uint32_t kApplyTextureFilter = 0xE0000001, kClampTextureFilter = 0xE00
                    kApplySmoothLightTransitions = 0xE0000011, kClampSmoothLightTransitions = 0xE0000012, kApplyFilmGrain = 0xE0000013, kClampFilmGrain = 0xE0000014,
                    kApplyCrowdDetail = 0xE0000015, kClampCrowdDetail = 0xE0000016, kApplyLoadingLogo = 0xE0000017, kClampLoadingLogo = 0xE0000018,
                    kApplyLeftStickSensitivity = 0xE0000019, kClampLeftStickSensitivity = 0xE000001A, kApplyRightStickSensitivity = 0xE000001B, kClampRightStickSensitivity = 0xE000001C,
-                   kApplySubtitles = 0xE000001D, kClampSubtitles = 0xE000001E, kApplyMsaa = 0xE000001F, kClampMsaa = 0xE0000020, kApplyFrameRate = 0xE0000021, kClampFrameRate = 0xE0000022;
+                   kApplySubtitles = 0xE000001D, kClampSubtitles = 0xE000001E, kApplyMsaa = 0xE000001F, kClampMsaa = 0xE0000020, kApplyFrameRate = 0xE0000021, kClampFrameRate = 0xE0000022,
+                   kApplyStartFullscreen = 0xE0000023, kClampStartFullscreen = 0xE0000024;
 // Engine option labels in English and French (`GameLanguage`). Words the original already has (Off / On, Low / Medium / High,
 // Near / Far) come from its table (`kGameText*`, section 0) and follow the installation language.
 enum EngineText : int32_t { kTextTextureFilter, kTextBilinear, kTextNearest, kTextSupersampling, kText2x, kText4x, kTextInterfaceEnhancements, kTextFontScaling, kTextVectorRuneFont, kTextRightStickAiming,
                             kTextWidescreen, kTextEnhancedLighting, kTextAmbientOcclusion, kTextSmoothLightTransitions, kTextFilmGrain, kTextCrowdDetail, kTextOriginal, kTextMax, kTextLoadingLogo,
-                            kTextJoypadEnhancements, kTextLeftStick, kTextRightStick, kTextSubtitles, kTextVideoEnhancements, kTextMsaa, kText8x, kTextFrameRate, kText30Fps, kText60Fps, kEngineTextCount};
+                            kTextJoypadEnhancements, kTextLeftStick, kTextRightStick, kTextSubtitles, kTextVideoEnhancements, kTextMsaa, kText8x, kTextFrameRate, kText30Fps, kText60Fps, kTextStartFullscreen, kEngineTextCount};
 constexpr const char* kEngineTextsEnglish[] = {"Texture Filtering", "Bilinear", "Nearest", "Supersampling", "2x", "4x", "Interface Enhancement", "Font Scaling", "Vector Rune Font",
                                                "Right Stick Aiming", "Widescreen", "Enhanced Lighting", "Ambient Occlusion", "Smooth Light Transitions", "Film Grain", "Crowd Detail", "Original", "Max",
                                                "Loading Logo", "Joypad Enhancement", "Left Stick Sensitivity", "Right Stick Sensitivity", "Subtitles", "Video Enhancement", "MSAA", "8x", "Frame Rate",
-                                               "30 fps", "60 fps"};
+                                               "30 fps", "60 fps", "Start in Fullscreen"};
 // UTF-8 here, converted to CP1252 on read (text rendering indexes fonts by CP1252 byte, see `DialogEntry::textRaw`).
 constexpr const char* kEngineTextsFrench[] = {"Filtrage des textures", "Bilinéaire", "Au plus proche", "Suréchantillonnage", "2x", "4x", "Améliorations interface", "Mise à l'échelle des polices",
                                               "Police runique vectorielle", "Visée au stick droit", "Écran large", "Éclairage amélioré", "Occlusion ambiante", "Transitions de lumière douces",
                                               "Grain de pellicule", "Détail de la foule", "Original", "Max", "Logo de chargement", "Améliorations manette", "Sensibilité stick gauche",
-                                              "Sensibilité stick droit", "Sous-titres", "Améliorations vidéo", "MSAA", "8x", "Fréquence d'images", "30 fps", "60 fps"};
+                                              "Sensibilité stick droit", "Sous-titres", "Améliorations vidéo", "MSAA", "8x", "Fréquence d'images", "30 fps", "60 fps",
+                                              "Démarrer en plein écran"};
 static_assert(std::size(kEngineTextsEnglish) == kEngineTextCount && std::size(kEngineTextsFrench) == kEngineTextCount);
 // Rows of the screen string table (`IAM\Options`, same indices in English and French).
 constexpr int32_t kGameTextFar = 0x04, kGameTextNear = 0x06, kGameTextOff = 0x3E, kGameTextOn = 0x3F, kGameTextLow = 0x49, kGameTextMedium = 0x4A, kGameTextHigh = 0x4B;
@@ -176,6 +178,8 @@ OptionsScreen::OptionsScreen(ui::System& system, Host& host) : system_(system), 
   records_[kOptionVectorRuneFont] = engineRecord(kOptionVectorRuneFont, kApplyVectorRuneFont, kClampVectorRuneFont, kTextVectorRuneFont, {{kGameTextOff, 0, 0}, {kGameTextOn, 0, 1}});
   records_[kOptionRightStickAiming] =
       engineRecord(kOptionRightStickAiming, kApplyRightStickAiming, kClampRightStickAiming, kTextRightStickAiming, {{kGameTextOff, 0, 0}, {kGameTextOn, 0, 1}});
+  records_[kOptionStartFullscreen] =
+      engineRecord(kOptionStartFullscreen, kApplyStartFullscreen, kClampStartFullscreen, kTextStartFullscreen, {{kGameTextOff, 0, 0}, {kGameTextOn, 0, 1}});
   records_[kOptionWidescreen] = engineRecord(kOptionWidescreen, kApplyWidescreen, kClampWidescreen, kTextWidescreen, {{kGameTextOff, 0, 0}, {kGameTextOn, 0, 1}});
   records_[kOptionEnhancedLighting] =
       engineRecord(kOptionEnhancedLighting, kApplyEnhancedLighting, kClampEnhancedLighting, kTextEnhancedLighting, {{kGameTextOff, 0, 0}, {kGameTextOn, 0, 1}});
@@ -702,6 +706,7 @@ void OptionsScreen::clamp(int option) {
     case kClampVectorRuneFont:
     case kClampRightStickAiming:
     case kClampWidescreen:
+    case kClampStartFullscreen:
     case kClampEnhancedLighting:
     case kClampAmbientOcclusion:
     case kClampSmoothLightTransitions:
@@ -716,6 +721,7 @@ void OptionsScreen::clamp(int option) {
                             : fn == kClampVectorRuneFont ? (e.vectorRuneFont ? 1 : 0)
                             : fn == kClampRightStickAiming ? (e.rightStickAiming ? 1 : 0)
                             : fn == kClampWidescreen     ? (e.widescreen ? 1 : 0)
+                            : fn == kClampStartFullscreen ? (e.fullscreen ? 1 : 0)
                             : fn == kClampEnhancedLighting ? (e.enhancedLighting ? 1 : 0)
                             : fn == kClampAmbientOcclusion ? (e.ambientOcclusion ? 1 : 0)
                             : fn == kClampSmoothLightTransitions ? (e.smoothLightTransitions ? 1 : 0)
@@ -793,6 +799,7 @@ void OptionsScreen::apply(int option) {
     case kApplyVectorRuneFont: host_.engineSettings().vectorRuneFont = value != 0; break;
     case kApplyRightStickAiming: host_.engineSettings().rightStickAiming = value != 0; break;
     case kApplyWidescreen: host_.engineSettings().widescreen = value != 0; break;
+    case kApplyStartFullscreen: host_.engineSettings().fullscreen = value != 0; break;
     case kApplyEnhancedLighting: host_.engineSettings().enhancedLighting = value != 0; break;
     case kApplyAmbientOcclusion: host_.engineSettings().ambientOcclusion = value != 0; break;
     case kApplySmoothLightTransitions: host_.engineSettings().smoothLightTransitions = value != 0; break;

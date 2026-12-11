@@ -116,7 +116,7 @@ std::string EngineSettings::serialize() const {
   out << "subtitles = " << (subtitles ? "on" : "off") << "  # on | off (page Interface Enhancement)\n";
   out << "left_stick_sensitivity = " << leftStickSensitivity << "  # 0 .. 100 (page Joypad Enhancement)\n";
   out << "right_stick_sensitivity = " << rightStickSensitivity << "  # 0 .. 100 (page Joypad Enhancement)\n";
-  out << "fullscreen = " << (fullscreen ? "on" : "off") << "  # off | on (F11 state when the game last quit)\n";
+  out << "fullscreen = " << (fullscreen ? "on" : "off") << "  # off | on (page Video Enhancement)\n";
   if (!gameDir.empty()) out << "# Game installation folder (found or chosen on first launch)\ngame_dir = " << gameDir << "\n";
   return out.str();
 }

@@ -35,7 +35,8 @@ inline constexpr int kOptionCount = 74;
 // included). They are choice lists (category 0); their apply / reload functions are engine ids (`0xE000000x`), not original
 // addresses, and their labels come from `engineOptionText` (section `kEngineTextSection`). No original page carries them:
 // the root has three extra category 2 rows, each opening an engine page:
-// - "Video Enhancement", after "Video": page `kEngineClassVideoEnhancements` (copy of the Game page) with Widescreen,
+// - "Video Enhancement", after "Video": page `kEngineClassVideoEnhancements` (copy of the Game page) with Start in
+//   Fullscreen (read at launch by `main.cpp`), Widescreen,
 //   Frame Rate, Texture Filtering, Supersampling, MSAA (only the sample counts the GPU accepts), Enhanced Lighting,
 //   Ambient Occlusion, Smooth Light Transitions, Film Grain, Crowd Detail (see the matching `EngineSettings` fields);
 // - "Joypad Enhancement", after "Controls": page `kEngineClassJoypadEnhancements` (copy of the Joypad page for its sliders,
@@ -43,7 +44,7 @@ inline constexpr int kOptionCount = 74;
 // - "Interface Enhancement", after "Joypad Enhancement" (before "back" in mode 1): page `kEngineClassInterfaceEnhancements`
 //   (copy of the Game page) with Subtitles, Font Scaling (`FontSet::setScale`), Vector Rune Font (runic fonts 'I' and 'S'
 //   redrawn from `OMIKRON.TTF`, `FontSet::setVectorGlyphs`) and Loading Logo.
-inline constexpr int kEngineOptionCount = 20;
+inline constexpr int kEngineOptionCount = 21;
 inline constexpr int kAllOptionCount = kOptionCount + kEngineOptionCount;
 inline constexpr int kOptionTextureFilter = kOptionCount, kOptionSupersampling = kOptionCount + 1, kOptionInterfaceEnhancements = kOptionCount + 2, kOptionFontScaling = kOptionCount + 3,
                      kOptionVectorRuneFont = kOptionCount + 4, kOptionRightStickAiming = kOptionCount + 5,
@@ -52,7 +53,7 @@ inline constexpr int kOptionTextureFilter = kOptionCount, kOptionSupersampling =
                      kOptionFilmGrain = kOptionCount + 10, kOptionCrowdDetail = kOptionCount + 11, kOptionLoadingLogo = kOptionCount + 12,
                      kOptionJoypadEnhancements = kOptionCount + 13, kOptionLeftStickSensitivity = kOptionCount + 14, kOptionRightStickSensitivity = kOptionCount + 15,
                      kOptionSubtitles = kOptionCount + 16, kOptionVideoEnhancements = kOptionCount + 17, kOptionMsaa = kOptionCount + 18,
-                     kOptionFrameRate = kOptionCount + 19;
+                     kOptionFrameRate = kOptionCount + 19, kOptionStartFullscreen = kOptionCount + 20;
 inline constexpr int32_t kEngineTextSection = 0x7E00;
 // Language of the installation texts. `Runtime.exe` is identical in the English and French versions (no language variable;
 // multilingual exe tables such as slider map places are compared in all five languages): only the `IAM` files differ.

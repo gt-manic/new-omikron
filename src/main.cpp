@@ -37,8 +37,8 @@
 //   NOFMV or --nofmv: as in the original (`g_bSkipIntro`), no `FLIS` video (no intro, no GAME after a minute idle in the menu).
 //     Implied by --slot, --replay, --screenshot and --bench. During a video a key stops it, left Alt also skips the rest of the
 //     intro. The title screen (`IMAGES\OMIKRON.BMP`, 5 s) follows, even with NOFMV; automatic modes skip it.
-//   --fullscreen / --windowed: window state at launch. Otherwise the F11 state when the game last quit (`engine.ini`, written on
-//     quit), except in automatic modes (--slot, --replay, --screenshot, --bench), which start windowed.
+//   --fullscreen / --windowed: window state at launch. Otherwise the "Start in Fullscreen" option (`engine.ini`), except in
+//     automatic modes (--slot, --replay, --screenshot, --bench), which start windowed. F11 does not change the option.
 //   --debug: shows the debug panel at start. --game: accepted, no effect (old name of this mode).
 
 #include <SDL3/SDL.h>
@@ -127,15 +127,6 @@ void rememberGameDir(const std::filesystem::path& settingsFile, const std::files
   settings.value().gameDir = omikron::pathToUtf8(gameDir);
   std::string error;
   if (!omikron::game::saveEngineSettings(settingsFile, settings.value(), &error)) spdlog::warn("Game folder: {}", error);
-}
-
-// Remembers the window state (F11) in `engine.ini` for the next launch, keeping the other settings.
-void rememberFullscreen(const std::filesystem::path& settingsFile, bool fullscreen) {
-  auto settings = omikron::game::loadEngineSettings(settingsFile);
-  if (settingsFile.empty() || !settings.ok() || settings.value().fullscreen == fullscreen) return;
-  settings.value().fullscreen = fullscreen;
-  std::string error;
-  if (!omikron::game::saveEngineSettings(settingsFile, settings.value(), &error)) spdlog::warn("Fullscreen: {}", error);
 }
 
 // The install folder without asking: the one in `engine.ini` if still valid, else the first known install (remembered); empty if none.
@@ -372,8 +363,7 @@ int main(int argc, char** argv) {
     if (maxFrames >= 0 && ++frame >= maxFrames) running = false;
   }
 
-  game.shutdown();  // the session may have rewritten `engine.ini` (options): read it again before adding the window state
-  if (!automatic) rememberFullscreen(settingsFile, (SDL_GetWindowFlags(app.window) & SDL_WINDOW_FULLSCREEN) != 0);
+  game.shutdown();
   app.shutdown();
   return 0;
 }

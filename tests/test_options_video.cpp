@@ -404,7 +404,7 @@ TEST_CASE("Options: engine labels follow the string table language") {
   CHECK(page.word(kOptionCrowdDetail, 15) == 0x04);
 }
 
-// "Video Enhancement" page: second root row (right after "Video"), a copy of the Game page starting with "Widescreen"; the
+// "Video Enhancement" page: second root row (right after "Video"), a copy of the Game page starting with "Start in Fullscreen"; the
 // Video page is the original one.
 TEST_CASE("Options: \"Video Enhancement\" follows \"Video\" and holds the engine's image options") {
   VideoPage page;
@@ -420,15 +420,23 @@ TEST_CASE("Options: \"Video Enhancement\" follows \"Video\" and holds the engine
   }
   CHECK(page.word(kOptionVideoEnhancements, 0) == 2);  // a label that opens a page, like "Video"
   CHECK(engineOptionText(static_cast<int>(page.word(kOptionVideoEnhancements, 6))) == "Video Enhancement");
-  for (const int option : {kOptionWidescreen, kOptionFrameRate, kOptionTextureFilter, kOptionSupersampling, kOptionMsaa, kOptionEnhancedLighting, kOptionAmbientOcclusion, kOptionSmoothLightTransitions, kOptionFilmGrain, kOptionCrowdDetail, 0x48}) {
+  for (const int option : {kOptionStartFullscreen, kOptionWidescreen, kOptionFrameRate, kOptionTextureFilter, kOptionSupersampling, kOptionMsaa, kOptionEnhancedLighting, kOptionAmbientOcclusion, kOptionSmoothLightTransitions, kOptionFilmGrain, kOptionCrowdDetail, 0x48}) {
     CHECK(page.currentOption() == option);
     page.press(kDown);
   }
-  {  // `LayoutListEntryPositions`: twelve rows (title included), step (0x118 - 20 x 12) / 11 + 20 = 23 from 0x50
+  {  // `LayoutListEntryPositions`: thirteen rows (title included), step (0x118 - 20 x 13) / 12 + 20 = 21 from 0x50
     ui::System& u = page.ui.ui();
     CHECK(u.element(u.elementAt(0x004dcde8)).y == 0x50);
-    for (int k = 1; k < 12; ++k) CHECK(u.element(u.elementAt(0x004dcde8 + static_cast<uint32_t>(k) * 0x48)).y == 0x50 + 23 * k);
+    for (int k = 1; k < 13; ++k) CHECK(u.element(u.elementAt(0x004dcde8 + static_cast<uint32_t>(k) * 0x48)).y == 0x50 + 21 * k);
   }
+  REQUIRE(page.goTo(kOptionStartFullscreen));
+  CHECK(engineOptionText(static_cast<int>(page.word(kOptionStartFullscreen, 6))) == "Start in Fullscreen");
+  CHECK(page.word(kOptionStartFullscreen, 2) == 0);  // off by default
+  page.press(kRight);
+  CHECK(page.options.engineSettings().fullscreen);
+  CHECK(page.word(kOptionStartFullscreen, 2) == 1);
+  page.press(kRight);
+  CHECK_FALSE(page.options.engineSettings().fullscreen);
   CHECK(page.word(kOptionTextureFilter, 2) == 0);  // bilinear, the default
   CHECK(page.word(kOptionSupersampling, 1) == 3);
   CHECK(page.word(kOptionSupersampling, 2) == 0);  // off
@@ -669,7 +677,8 @@ TEST_CASE("Video: the chosen resolution is saved in the IAM\\GAMES header and re
     REQUIRE_FALSE(session.savedSettings().empty());
     press(kDown);  // the root kept its row (Video): "Video Enhancement"
     press(kOk);
-    press(kDown);  // from "Widescreen", the first row, to "Frame Rate"
+    press(kDown);  // from "Start in Fullscreen", the first row, to "Widescreen"
+    press(kDown);  // "Frame Rate"
     press(kRight);  // 30 -> 60 frames per second
     CHECK(session.engineSettings().frameRate == 60);
     press(kDown);  // "Texture Filtering"
